@@ -1,0 +1,10 @@
+*.pem
+*.key
+.env
+.venv/
+__pycache__/
+*.class
+*.ova
+*.iso
+*.vdi
+target/

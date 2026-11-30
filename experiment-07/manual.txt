@@ -1,0 +1,204 @@
+Experiment 7: Create, Deploy and Launch Virtual Machines in OpenStack 
+7.1  Aim 
+To use the OpenStack dashboard (Horizon) to create a private network and router, import an image, launch a virtual 
+machine instance, allocate and attach a floating IP address, configure security rules, and connect to the instance. 
+7.2  Learning Objectives 
+• Describe OpenStack as an open-source Infrastructure as a Service (IaaS) platform. 
+• Create and connect network, subnet and router resources. 
+• Create an image and launch an instance from it using a flavor and a key pair. 
+• Allocate a floating IP and open ports with security groups. 
+• Log in to the running instance with SSH. 
+7.3  Software and Hardware Requirements 
+Category 
+Details 
+Cloud 
+An OpenStack environment with the Horizon dashboard: the institution’s 
+lab cloud, a DevStack or MicroStack installation, or a cloud provided by 
+the instructor. 
+Account 
+Image 
+A user name, password and project on that OpenStack cloud. 
+A small test image, e.g. CirrOS (http://download.cirros-cloud.net) or an 
+Ubuntu cloud image. 
+Client 
+Optional 
+A web browser, and PuTTY or an SSH client on your PC. 
+A PC or VM with 8 GB RAM and 40 GB disk if you want to install 
+DevStack yourself. 
+Page 28 
+Department of CSE  |  B.Tech VIII Semester  |  2026 
+Cloud Computing Laboratory 
+IIIT Kota 
+NOTE:  The St. Anne’s manual uses TryStack (trystack.org), a free OpenStack demo cloud. TryStack was 
+shut down and is no longer available. The Grace College manual uses an OpenStack installation on 
+RHEL/CentOS 7. The procedure below follows the same sequence of dashboard steps and works on any 
+OpenStack dashboard; menu names differ slightly between releases (older releases have Project → Compute 
+→ Access & Security, newer ones have Project → Network → Floating IPs and Security Groups). 
+7.4  Introduction and Theoretical Background 
+OpenStack is an open-source cloud operating system that controls pools of compute, storage and networking resources 
+in a data center. It is mainly used to build Infrastructure as a Service (IaaS) clouds, similar to Amazon Web Services: 
+users request virtual machines, networks and storage through a dashboard or an API, and the platform provisions them 
+on demand. 
+Each function is provided by a separate service. Instances are created by Nova, images are stored by Glance, networks 
+are managed by Neutron, block storage by Cinder, object storage by Swift, identity by Keystone and the web 
+dashboard is Horizon. 
+7.5  Important Concepts 
+Term 
+Meaning 
+Instance 
+A running virtual machine in OpenStack. 
+Image 
+A template (disk image) used to boot an instance. Formats: QCOW2, RAW, 
+ISO and others. 
+Flavor 
+The size of an instance: number of vCPUs, RAM and disk (for example 
+m1.tiny, m1.small). 
+Key pair 
+A public/private SSH key pair; the public key is injected into the instance 
+for password-less login. 
+Network / Subnet 
+A private layer-2 network and the IP address range (CIDR) inside it. 
+Router 
+Connects the private network to the external network and gives internet 
+access. 
+Floating IP 
+A public IP address that is mapped to a private instance address so that the 
+instance can be reached from outside. 
+Security group 
+A virtual firewall: a set of rules that allow traffic (ICMP, SSH port 22, 
+HTTP port 80 ...) to the instance. 
+7.6  Step-by-Step Procedure 
+Step 1: Create a network and subnet 
+1. 
+Log in to the dashboard with your user name and password. 
+2. 
+3. 
+4. 
+5. 
+Go to Network → Networks and click Create Network. 
+On the Network tab enter a name such as internal and click Next. 
+On the Subnet tab enter the Subnet name, the Network Address (a private CIDR such as 192.168.1.0/24) and 
+select IPv4. Click Next. 
+On the Subnet Details tab enter a DNS server such as 8.8.8.8 and click Create. 
+Step 2: Create a router and connect it to the external network 
+1. 
+Go to Network → Routers and click Create Router. Enter a name such as router1 and (if available) select the 
+external network, then click Create Router. 
+2. 
+3. 
+4. 
+Open router1. If no gateway is set, click Set Gateway and choose the external network. 
+Open the Interfaces tab, click Add Interface, select the subnet created in Step 1 and click Submit. 
+Open Network → Network Topology and check that the external network, router and internal network are 
+connected. 
+Figure 7.1: Network Topology showing the external network, router1 and the internal network 
+Page 29 
+Department of CSE  |  B.Tech VIII Semester  |  2026 
+Cloud Computing Laboratory 
+IIIT Kota 
+Step 3: Create an image 
+1. 
+Go to Project → Compute → Images (or Project → Images) and click Create Image. 
+2. 
+3. 
+Use settings such as: Name tecmint-test (any name), Description Cirros test image, Image Source Image 
+Location (or File if you downloaded it), Location http://download.cirros-cloud.net/0.3.4/cirros
+0.3.4-i386-disk.img (or a current CirrOS URL), Format QCOW2 – QEMU Emulator. Leave minimum disk 
+and RAM blank. Leave Public and Protected unchecked. 
+Click Create Image and wait until the status becomes Active. 
+Figure 7.2: Create An Image dialog with name, image location and QCOW2 format 
+Step 4: Create a key pair and allocate a floating IP 
+1. 
+Go to Project → Compute → Key Pairs (Access & Security → Key Pairs in older releases). Click Create Key 
+Pair (a private key file is downloaded) or Import Public Key (paste the contents of ~/.ssh/id_rsa.pub). On 
+Windows, PuTTYgen can generate a key pair. 
+2. 
+Go to Floating IPs (Access & Security → Floating IPs in older releases) and click Allocate IP to Project. 
+Select the external pool and click Allocate IP. The new address appears in the list. 
+Figure 7.3: Allocate Floating IP dialog and the allocated address in the list 
+Step 5: Launch an instance 
+1. 
+Go to Project → Compute → Instances and click Launch Instance. 
+2. 
+3. 
+Details: enter an Instance Name (for example tecmint-test or Ubuntu1), leave the Availability Zone nova and 
+Count 1. Click Next. 
+Source: set Select Boot Source to Image, find the image created in Step 3 and click the + (up arrow) button to 
+allocate it. Click Next. 
+4. 
+5. 
+6. 
+7. 
+8. 
+Flavor: allocate a flavor suited to the image (m1.tiny for CirrOS, m1.small or m1.medium for Ubuntu). Click 
+Next. 
+Networks: allocate the internal network with +. 
+Security Groups: keep default. Key Pair: choose your key pair. 
+Click Launch Instance. Wait until the Status is Active and the Power State is Running. 
+In the Actions drop-down of the instance choose Associate Floating IP, select the allocated address and click 
+Associate. 
+Figure 7.4: Instances list showing the running instance with its floating IP 
+Step 6: Configure the security group 
+1. 
+Open the Security Groups page, click Manage Rules on the default group. 
+2. 
+Click Add Rule and add: ALL ICMP (so that ping works), SSH (port 22) and, if a web server will be installed, 
+HTTP (port 80). 
+Step 7: Connect to the instance 
+1. 
+From a PC on the same network ping the floating IP and then use SSH (commands below). For PuTTY enter the 
+floating IP as the host name and load the private key under Connection → SSH → Auth. 
+2. 
+Inside the instance run uname -a and test the internet connection with ping -c 2 google.com. 
+7.7  Commands, Configurations, and Source Code 
+The dashboard steps above can also be done with the OpenStack command-line client. The commands below are an 
+optional alternative; the names are examples. 
+Connect to the instance 
+ping -c 3 <floating-ip> 
+ssh ubuntu@<floating-ip>                 
+# Ubuntu image, key-based login 
+ssh -i mykey.pem cirros@<floating-ip>    
+# CirrOS image (user: cirros) 
+Optional: the same workflow with the OpenStack CLI 
+# network, subnet and router 
+openstack network create internal 
+Page 30 
+Department of CSE  |  B.Tech VIII Semester  |  2026 
+Cloud Computing Laboratory 
+IIIT Kota 
+openstack subnet create --network internal --subnet-range 192.168.1.0/24 \ --dns-nameserver 8.8.8.8 internal-subnet 
+openstack router create router1 
+openstack router set --external-gateway external router1 
+openstack router add subnet router1 internal-subnet 
+# image and key pair 
+openstack image create "tecmint-test" --file cirros-0.3.4-i386-disk.img \ --disk-format qcow2 --container-format bare 
+openstack keypair create --public-key ~/.ssh/id_rsa.pub mykey 
+# security rules, instance and floating IP 
+openstack security group rule create --proto icmp default 
+openstack security group rule create --proto tcp --dst-port 22 default 
+openstack server create --image tecmint-test --flavor m1.tiny \ --network internal --key-name mykey tecmint-test 
+openstack floating ip create external 
+openstack server add floating ip tecmint-test <floating-ip> 
+openstack server list 
+NOTE:  These commands were not run for this manual (no OpenStack cloud was available). Image names, 
+flavor names and the external network name depend on your cloud; use openstack flavor list, 
+openstack image list and openstack network list to see the correct names. The default CirrOS 
+user name is cirros; Ubuntu cloud images use the user ubuntu. 
+7.8  Expected Output 
+• The Network Topology page shows the external network, the router and the internal network joined together, 
+with the instance attached to the internal network. 
+• The Instances page lists the instance with Status Active, Power State Running and two addresses: a private 
+one (for example 192.168.1.x) and the floating IP. 
+• ping receives replies; ssh opens a shell prompt inside the instance; uname -a prints the Linux kernel of the 
+image; the internet ping works if the router gateway is set. 
+Figure 7.6: Final output: SSH/PuTTY session inside the instance 
+7.9  Result 
+A network, router, image and key pair were created, a virtual machine was launched and attached to a floating IP, the 
+security group was configured and the instance was accessed. (Student: write what you actually completed on your 
+cloud.) 
+7.10  Precautions 
+• Choose a flavor large enough for the image (a full Ubuntu image will not boot on m1.tiny). 
+• Use a private CIDR (10.x, 172.16–31.x or 192.168.x.x) for the internal network. 
+• Keep the private key file safe and set its permissions (chmod 600 mykey.pem). 
+• Always add the SSH rule; many first-time users cannot connect because it is missing. 
+• Release unused floating IPs and delete test instances; quotas are limited.

@@ -1,0 +1,304 @@
+Experiment 8: Install Hadoop Single Node Cluster and Run a WordCount 
+Application 
+8.1  Aim 
+To install and configure Apache Hadoop in single-node (pseudo-distributed) mode, start the HDFS and YARN 
+services, and run the WordCount MapReduce program on a sample text file. 
+8.2  Learning Objectives 
+• Explain the Hadoop architecture: HDFS (NameNode, DataNode) and YARN (ResourceManager, 
+NodeManager). 
+• Install Java and Hadoop and set environment variables. 
+• Configure core-site.xml, hdfs-site.xml, mapred-site.xml, yarn-site.xml and hadoop-env. 
+• Format the NameNode and start and verify all daemons. 
+• Copy data into HDFS, run WordCount and read the result. 
+8.3  Software and Hardware Requirements 
+Category 
+Details 
+Operating system 
+Linux (Ubuntu / CentOS) – Part A, or Windows 10 – Part B. 
+Java 
+Java 8 (JDK 1.8). Hadoop 2.x does not run on newer Java versions 
+without changes. 
+Hadoop 
+Apache Hadoop 2.7.3 (Linux, from 
+https://archive.apache.org/dist/hadoop/core/) or 2.8.0 (Windows). 
+Windows extras 
+winutils / the Hadoop Configuration.zip bin folder supplied by the lab, 
+matching the Hadoop version. 
+Hardware 
+4 GB RAM minimum (8 GB recommended), 10 GB free disk. 
+Other 
+ssh and sshd (Linux), a browser for the web interfaces. 
+8.4  Introduction and Theoretical Background 
+Apache Hadoop is an open-source framework for storing and processing very large data sets across clusters of 
+ordinary computers. It was created by Doug Cutting and Mike Cafarella and developed from the Nutch search-engine 
+project. Its core has three parts: HDFS for storage, YARN for resource management, and MapReduce for processing. 
+HDFS (Hadoop Distributed File System) splits files into large blocks (128 MB by default in Hadoop 2.x) and stores 
+copies of the blocks on different machines. A NameNode (master) keeps the file-system tree and the block locations 
+(metadata); DataNodes (workers) store the blocks. In YARN, the ResourceManager allocates cluster resources and 
+each NodeManager runs containers on its machine. 
+In MapReduce, the map phase reads input records and emits key–value pairs; the shuffle groups the pairs by key; the 
+reduce phase combines the values of each key. For WordCount, map emits (word, 1) for every word and reduce adds 
+the ones to give the count of each word. In single-node mode all daemons run on one computer, which is enough for 
+learning. 
+8.5  Important Concepts 
+Term 
+Meaning 
+NameNode 
+HDFS master that stores the directory tree and block locations. 
+DataNode 
+ResourceManager / 
+NodeManager 
+HDFS worker that stores the data blocks and reports to the NameNode. 
+YARN master and per-node agent that manage cluster resources and 
+containers. 
+Replication factor 
+Number of copies of each block; 1 in single-node mode because there is 
+only one DataNode. 
+Block 
+Unit of storage in HDFS (128 MB by default). 
+Map / Reduce 
+jps 
+The two phases of a MapReduce job. 
+Java tool that lists running Java processes, used to check Hadoop daemons. 
+Page 32 
+Department of CSE  |  B.Tech VIII Semester  |  2026 
+Cloud Computing Laboratory 
+IIIT Kota 
+Term 
+Meaning 
+Web interfaces 
+NameNode UI http://localhost:50070 (Hadoop 2.x; 9870 in 3.x), 
+YARN ResourceManager UI http://localhost:8088. 
+8.6  Step-by-Step Procedure 
+Part A: Installation on Linux 
+1. 
+Download JDK 8 (for example jdk-8u101-linux-x64.tar.gz) from Oracle or install OpenJDK 8 with sudo 
+apt-get install openjdk-8-jdk. Extract the JDK archive in the home directory if you downloaded the tar 
+file. 
+2. 
+3. 
+Download and extract Hadoop 2.7.3 (commands below). 
+Open ~/.bashrc in an editor and add the Hadoop and Java environment variables. Save the file and run source 
+~/.bashrc. 
+4. 
+1. 
+Check the installation with java -version and hadoop version. 
+Figure 8.1: Terminal: java -version and hadoop version output 
+Go to the configuration folder (cd ~/hadoop-2.7.3/etc/hadoop) and edit the five files shown in the code 
+section: core-site.xml, hdfs-site.xml, mapred-site.xml (create it from the template), yarn-site.xml and 
+hadoop-env.sh (set JAVA_HOME). 
+2. 
+3. 
+4. 
+Set up password-less SSH to localhost (needed by the start scripts). Commands are given below. 
+Format the NameNode once: hdfs namenode -format. Never format a cluster that already holds data. 
+Start HDFS and YARN: start-dfs.sh and start-yarn.sh (or start-all.sh, which is deprecated). You can 
+also start the daemons one by one with hadoop-daemon.sh and yarn-daemon.sh and the optional job history 
+server. 
+5. 
+6. 
+Run jps and check that NameNode, DataNode, SecondaryNameNode, ResourceManager and 
+NodeManager are listed. 
+Open http://localhost:50070 (NameNode) and http://localhost:8088 (YARN) in the browser. 
+Figure 8.2: Terminal: jps listing the Hadoop daemons 
+Figure 8.3: NameNode web interface at localhost:50070 
+Part B: Installation on Windows (Hadoop 2.8.0) 
+1. 
+Install JDK 1.8 in a path without spaces, for example C:\Java, and check with javac -version. 
+Page 33 
+Department of CSE  |  B.Tech VIII Semester  |  2026 
+Cloud Computing Laboratory 
+IIIT Kota 
+2. 
+3. 
+4. 
+5. 
+6. 
+7. 
+8. 
+9. 
+Download Hadoop 2.8.0 and extract it to C:\Hadoop-2.8.0. 
+Set the system environment variables HADOOP_HOME=C:\Hadoop-2.8.0 and JAVA_HOME=C:\Java, and add 
+%HADOOP_HOME%\bin, %HADOOP_HOME%\sbin and %JAVA_HOME%\bin to Path. 
+Edit the XML files in C:\Hadoop-2.8.0\etc\hadoop as given below. Rename mapred-site.xml.template to 
+mapred-site.xml. Create the folders C:\Hadoop-2.8.0\data\namenode and C:\Hadoop
+2.8.0\data\datanode. 
+In hadoop-env.cmd set set JAVA_HOME=C:\Java (use the real path; a path with spaces such as Program Files 
+causes errors). 
+Download the lab’s Hadoop Configuration.zip, delete the existing C:\Hadoop-2.8.0\bin folder and replace it 
+with the bin folder from the zip (it contains the Windows native files such as winutils.exe). 
+Open Command Prompt as Administrator and run hdfs namenode -format. 
+Change to C:\Hadoop-2.8.0\sbin and run start-all.cmd. Four windows open: NameNode, DataNode, 
+ResourceManager and NodeManager. Make sure all four keep running. 
+Open http://localhost:8088 (YARN) and http://localhost:50070 (NameNode). 
+Part C: Run the WordCount program (Linux or Windows) 
+1. 
+Create a small text file input_file.txt with a few lines of text (for example, repeat some words). 
+2. 
+3. 
+4. 
+5. 
+Create an HDFS directory and copy the file into it. 
+List the directory and display the file content to confirm the upload. 
+Run the WordCount program from the Hadoop examples JAR, giving the input directory and a new output 
+directory. 
+Display the result file written by the reducer. 
+Figure 8.4: HDFS commands: mkdir, put, ls and cat 
+Page 34 
+Department of CSE  |  B.Tech VIII Semester  |  2026 
+Cloud Computing Laboratory IIIT Kota 
+Department of CSE  |  B.Tech VIII Semester  |  2026 Page 35 
+Figure 8.5: WordCount result: output of hdfs dfs -cat on the output file 
+8.7  Commands, Configurations, and Source Code 
+Part A: download and extract (Linux) 
+cd ~ 
+wget https://archive.apache.org/dist/hadoop/core/hadoop-2.7.3/hadoop-2.7.3.tar.gz 
+tar -xvf hadoop-2.7.3.tar.gz 
+# Java: if you downloaded the JDK tar file 
+tar -xvf jdk-8u101-linux-x64.tar.gz 
+Append to ~/.bashrc (adjust the paths and user name) 
+export JAVA_HOME=$HOME/jdk1.8.0_101 
+export HADOOP_HOME=$HOME/hadoop-2.7.3 
+export HADOOP_CONF_DIR=$HADOOP_HOME/etc/hadoop 
+export HADOOP_MAPRED_HOME=$HADOOP_HOME 
+export HADOOP_COMMON_HOME=$HADOOP_HOME 
+export HADOOP_HDFS_HOME=$HADOOP_HOME 
+export YARN_HOME=$HADOOP_HOME 
+export PATH=$PATH:$JAVA_HOME/bin:$HADOOP_HOME/bin:$HADOOP_HOME/sbin 
+Apply and check 
+source ~/.bashrc 
+java -version 
+hadoop version 
+core-site.xml 
+<configuration> 
+  <property> 
+    <name>fs.defaultFS</name> 
+    <value>hdfs://localhost:9000</value> 
+  </property> 
+</configuration> 
+hdfs-site.xml (Linux) 
+<configuration> 
+  <property> 
+    <name>dfs.replication</name> 
+    <value>1</value> 
+  </property> 
+  <property> 
+    <name>dfs.permissions.enabled</name> 
+    <value>false</value> 
+  </property> 
+</configuration> 
+hdfs-site.xml (Windows – Hadoop 2.8.0) 
+<configuration> 
+  <property> 
+    <name>dfs.replication</name> 
+    <value>1</value> 
+  </property> 
+  <property> 
+    <name>dfs.namenode.name.dir</name> 
+    <value>C:\hadoop-2.8.0\data\namenode</value> 
+  </property> 
+  <property> 
+    <name>dfs.datanode.data.dir</name> 
+    <value>C:\hadoop-2.8.0\data\datanode</value> 
+  </property> 
+</configuration> 
+mapred-site.xml (Linux: cp mapred-site.xml.template mapred-site.xml) 
+<configuration> 
+  <property> 
+    <name>mapreduce.framework.name</name> 
+    <value>yarn</value> 
+  </property> 
+</configuration> 
+Cloud Computing Laboratory IIIT Kota 
+Department of CSE  |  B.Tech VIII Semester  |  2026 Page 36 
+yarn-site.xml 
+<configuration> 
+  <property> 
+    <name>yarn.nodemanager.aux-services</name> 
+    <value>mapreduce_shuffle</value> 
+  </property> 
+  <property> 
+    <name>yarn.nodemanager.aux-services.mapreduce_shuffle.class</name> 
+    <value>org.apache.hadoop.mapred.ShuffleHandler</value> 
+  </property> 
+</configuration> 
+hadoop-env.sh (Linux)  /  hadoop-env.cmd (Windows) 
+# Linux  (etc/hadoop/hadoop-env.sh) 
+export JAVA_HOME=/home/<user>/jdk1.8.0_101 
+  
+:: Windows (etc\hadoop\hadoop-env.cmd) 
+set JAVA_HOME=C:\Java 
+CORRECTION:  Corrections to the source manuals: (1) fs.default.name is deprecated; fs.defaultFS 
+is used. (2) The St. Anne’s hdfs-site.xml used dfs.permission; the correct property is 
+dfs.permissions.enabled (disabled here only for the lab; do not disable permissions on a real cluster). 
+(3) The Windows yarn-site.xml step appeared twice in the Grace manual; it is given once. (4) The shuffle 
+property is yarn.nodemanager.aux-services.mapreduce_shuffle.class (the original text had 
+auxservices and mapreduce.shuffle). (5) The St. Anne’s manual stopped after installation, although the 
+experiment title includes running WordCount; Part C adds it, using the commands of the Grace manual. 
+ 
+Password-less SSH to localhost (Linux) 
+sudo apt-get install -y openssh-server 
+ssh-keygen -t rsa -P "" -f ~/.ssh/id_rsa 
+cat ~/.ssh/id_rsa.pub >> ~/.ssh/authorized_keys 
+chmod 0600 ~/.ssh/authorized_keys 
+ssh localhost          # type yes the first time, then exit 
+Format the NameNode (first time only) and start the daemons (Linux) 
+hdfs namenode -format 
+start-dfs.sh 
+start-yarn.sh 
+mr-jobhistory-daemon.sh start historyserver     # optional 
+jps 
+Start the daemons one by one (alternative) 
+hadoop-daemon.sh start namenode 
+hadoop-daemon.sh start datanode 
+yarn-daemon.sh start resourcemanager 
+yarn-daemon.sh start nodemanager 
+Windows: format and start (Command Prompt run as Administrator) 
+hdfs namenode -format 
+cd C:\Hadoop-2.8.0\sbin 
+start-all.cmd 
+WordCount (Linux) 
+echo "cloud computing lab cloud hadoop lab cloud" > ~/input_file.txt 
+hdfs dfs -mkdir -p /input_dir 
+hdfs dfs -put ~/input_file.txt /input_dir 
+hdfs dfs -ls /input_dir 
+hdfs dfs -cat /input_dir/input_file.txt 
+hadoop jar $HADOOP_HOME/share/hadoop/mapreduce/hadoop-mapreduce-examples-2.7.3.jar \ 
+       wordcount /input_dir /output_dir 
+hdfs dfs -cat /output_dir/* 
+WordCount (Windows; JAR name depends on your Hadoop version or the lab file) 
+hadoop fs -mkdir /input_dir 
+hadoop fs -put C:\input_file.txt /input_dir 
+hadoop fs -ls /input_dir 
+hadoop fs -cat /input_dir/input_file.txt 
+Cloud Computing Laboratory 
+IIIT Kota 
+hadoop jar C:\MapReduceClient.jar wordcount /input_dir /output_dir 
+hadoop fs -cat /output_dir/* 
+NOTE:  The output directory must not exist before the job runs; if you want to run again, delete it with hdfs 
+dfs -rm -r /output_dir. On Hadoop 3.x the NameNode web UI is on port 9870. The Hadoop 
+installation and WordCount commands were not run for this manual; counts in your output depend on your 
+own input file. 
+8.8  Expected Output 
+• jps lists the Hadoop daemons (NameNode, DataNode, SecondaryNameNode, ResourceManager, 
+NodeManager, and JobHistoryServer if started). 
+• The NameNode page shows Overview ‘localhost:9000’ (active) and the YARN page shows the cluster 
+metrics. 
+• The MapReduce log reaches map 100% reduce 100% and ends with Job … completed successfully and the 
+counters. 
+• For the sample Linux input above, the result file lists each word with its count: cloud 3, computing 1, 
+hadoop 1, lab 2 (word and count separated by a tab). The Grace manual’s result for its own input file shows 
+numbers and words with their counts. 
+8.9  Result 
+Hadoop was installed and configured as a single-node cluster, the HDFS and YARN daemons were started, and the 
+WordCount program was run to count word occurrences in a text file. (Student: add your own screenshots and the 
+counts you obtained.) 
+8.10  Precautions 
+• Use Java 8 for Hadoop 2.x; set JAVA_HOME exactly and avoid spaces in the path on Windows. 
+• Format the NameNode only once; formatting again deletes the HDFS metadata (and may cause a DataNode 
+cluster-ID mismatch). 
+• The output directory must not exist before running a job. 
+• Make sure the XML files are well-formed (every tag closed) – a typo prevents the daemons from starting. 
+• On Windows run the Command Prompt as Administrator and use matching winutils files for the Hadoop 
+version. 
+• If a daemon is missing in jps, read its log file in $HADOOP_HOME/logs to find the reason.

@@ -1,0 +1,302 @@
+Experiment 5: Simulate a Cloud Scenario using CloudSim and Run a 
+Scheduling Algorithm 
+5.1  Aim 
+To set up the CloudSim toolkit in Eclipse, simulate a simple cloud scenario consisting of a data center, a broker, a 
+virtual machine and cloudlets, and to implement and run a scheduling algorithm (Shortest Job First) that is not provided 
+in the default CloudSim package. 
+5.2  Learning Objectives 
+• Explain why simulation is used to study cloud systems. 
+• Identify the main CloudSim entities: Datacenter, Host, Vm, Cloudlet and DatacenterBroker. 
+• Write the standard sequence of steps of a CloudSim program. 
+• Implement a custom scheduling policy (SJF) and compare it with the default order. 
+5.3  Software and Hardware Requirements 
+Category 
+Details 
+Java 
+JDK 8 or later (original lab: JDK 11). Check with java -version. 
+IDE 
+CloudSim 
+Eclipse (or NetBeans / IntelliJ IDEA). 
+CloudSim 3.0.3 package (original lab used 3.0) from the official releases 
+page https://github.com/Cloudslab/cloudsim/releases (the Google Code 
+link in the old manuals is no longer available). Needs the commons
+math3 library, which is included in the 3.0.3 download. 
+Computer 
+Any PC with 4 GB RAM; no cloud account is required because the cloud 
+is simulated. 
+Page 20 
+Department of CSE  |  B.Tech VIII Semester  |  2026 
+Cloud Computing Laboratory 
+IIIT Kota 
+5.4  Introduction and Theoretical Background 
+Testing a new cloud algorithm on a real data center is expensive and results are hard to repeat. CloudSim is a Java 
+simulation toolkit for modelling cloud infrastructure, services, brokers and allocation policies on a single computer. 
+Experiments are repeatable and controllable, bottlenecks can be found before deploying on a real cloud, and different 
+workloads and resource configurations can be compared. 
+Core features of CloudSim include modelling of large data centers and virtualized hosts, customizable policies for 
+allocating hosts to VMs, simulation of network connections, support for federated (private + public) clouds, a 
+virtualization engine for co-hosted VMs, and a choice between space-shared and time-shared allocation of processing 
+cores. 
+Task scheduling decides the order in which tasks (cloudlets) are run on VMs. In First-Come-First-Served (FCFS) 
+tasks run in arrival order. In Shortest Job First (SJF) the task with the smallest length runs first, which reduces the 
+average waiting time. The default CloudSim broker submits cloudlets in the order given; SJF is obtained by sorting the 
+cloudlet list by length before submission, as done in this experiment. 
+5.5  Important Concepts 
+Term 
+Meaning 
+Datacenter 
+Resource provider that contains hosts. Defined with 
+DatacenterCharacteristics (architecture, OS, hosts, time zone, cost). 
+Host 
+A physical machine with processing elements (Pe, measured in MIPS), 
+RAM, bandwidth and storage. 
+Vm 
+A virtual machine created on a host: MIPS, number of CPUs (pes), RAM, 
+bandwidth, image size, VMM name, cloudlet scheduler. 
+Cloudlet 
+DatacenterBroker 
+A task or job. Its length is given in Million Instructions (MI). 
+Acts for the user: creates VMs in data centers and submits cloudlets to 
+them. 
+CloudletSchedulerSpaceS
+hared 
+Cloudlets on a VM run one after another (queue). 
+CloudletSchedulerTimeS
+hared 
+Cloudlets on a VM share the CPU and run together. 
+Makespan 
+Total time to finish all tasks (finish time of the last cloudlet). 
+5.6  Step-by-Step Procedure 
+Part A: Set up CloudSim in Eclipse 
+1. 
+Check that Java is installed (java -version). Install a JDK if it is missing. 
+2. 
+3. 
+4. 
+5. 
+Download the CloudSim 3.0.3 package from the official releases page and unzip it, for example to 
+C:\cloudsim-3.0.3. It contains the jars folder, the sources folder and the examples. 
+Start Eclipse and choose File → New → Java Project. Name it CloudSimLab and click Finish. 
+Add the library: right-click the project → Build Path → Configure Build Path → Libraries → Add External 
+JARs, and select cloudsim-3.0.3.jar and commons-math3-3.x.jar from the jars folder. Click Apply and 
+Close. 
+To use the bundled examples, also copy the org.cloudbus.cloudsim.examples package from the examples 
+folder into the project’s src folder. 
+Figure 5.1: Eclipse: Build Path → Libraries showing the CloudSim JAR files added 
+Part B: Understand and run the basic example 
+1. 
+Open CloudSimExample1.java and read the steps. Every CloudSim program follows the same sequence shown 
+in the table below. 
+2. 
+Right-click the file and choose Run As → Java Application. Study the console output. 
+Step 
+Action 
+Key statement 
+1 
+Initialise the library 
+CloudSim.init(num_user, calendar, 
+trace_flag); 
+Page 21 
+Department of CSE  |  B.Tech VIII Semester  |  2026 
+Cloud Computing Laboratory 
+IIIT Kota 
+Step 
+Action 
+Key statement 
+2 
+Create the data center(s) 
+Datacenter dc = new Datacenter(name, 
+characteristics, new 
+VmAllocationPolicySimple(hostList), 
+storageList, 0); 
+3 
+Create the broker 
+DatacenterBroker broker = new 
+DatacenterBroker("Broker"); 
+4 
+Create the VM(s) 
+Vm vm = new Vm(vmid, brokerId, mips, 
+pesNumber, ram, bw, size, vmm, new 
+CloudletSchedulerTimeShared()); 
+5 
+Submit the VM list 
+broker.submitVmList(vmlist); 
+6 
+Create the cloudlets 
+Cloudlet c = new Cloudlet(id, length, 
+pesNumber, fileSize, outputSize, 
+utilModel, utilModel, utilModel); 
+7 
+Submit the cloudlet list 
+broker.submitCloudletList(cloudletList); 
+8 
+Start and stop the simulation, print 
+results 
+CloudSim.startSimulation(); … 
+CloudSim.stopSimulation(); 
+Part C: Implement and run the SJF scheduling algorithm 
+1. 
+Create a new package com.sjfs in the project and a class SJF_Example inside it. Type or paste the program 
+given below. 
+2. 
+3. 
+4. 
+The program creates one data center, one broker, one VM with a space-shared scheduler, and five cloudlets of 
+different lengths. The cloudlet list is sorted by length (shortest first) before it is given to the broker. 
+Run the program (Run As → Java Application) and note the Start and Finish times in the output table. The 
+cloudlet with the smallest length must finish first. 
+To compare with FCFS, comment out the Collections.sort(...) statement, run again and compare the finish 
+times and the order of cloudlets. 
+Figure 5.3: Console output of SJF_Example showing cloudlets in order of increasing length 
+5.7  Commands, Configurations, and Source Code 
+SJF_Example.java (package com.sjfs) 
+package com.sjfs; 
+import java.text.DecimalFormat; 
+import java.util.ArrayList; 
+import java.util.Calendar; 
+import java.util.Collections; 
+import java.util.Comparator; 
+import java.util.LinkedList; 
+import java.util.List; 
+import org.cloudbus.cloudsim.Cloudlet; 
+import org.cloudbus.cloudsim.CloudletSchedulerSpaceShared; 
+import org.cloudbus.cloudsim.Datacenter; 
+import org.cloudbus.cloudsim.DatacenterBroker; 
+import org.cloudbus.cloudsim.DatacenterCharacteristics; 
+import org.cloudbus.cloudsim.Host; 
+import org.cloudbus.cloudsim.Log; 
+import org.cloudbus.cloudsim.Pe; 
+import org.cloudbus.cloudsim.Storage; 
+import org.cloudbus.cloudsim.UtilizationModel; 
+import org.cloudbus.cloudsim.UtilizationModelFull; 
+import org.cloudbus.cloudsim.Vm; 
+import org.cloudbus.cloudsim.VmAllocationPolicySimple; 
+import org.cloudbus.cloudsim.VmSchedulerTimeShared; 
+Page 22 
+Department of CSE  |  B.Tech VIII Semester  |  2026 
+Cloud Computing Laboratory IIIT Kota 
+Department of CSE  |  B.Tech VIII Semester  |  2026 Page 23 
+import org.cloudbus.cloudsim.core.CloudSim; 
+import org.cloudbus.cloudsim.provisioners.BwProvisionerSimple; 
+import org.cloudbus.cloudsim.provisioners.PeProvisionerSimple; 
+import org.cloudbus.cloudsim.provisioners.RamProvisionerSimple; 
+  
+/** Shortest Job First (SJF) scheduling of cloudlets on one VM in CloudSim. */ 
+public class SJF_Example { 
+  
+    public static void main(String[] args) { 
+        Log.printLine("Starting SJF scheduling example..."); 
+        try { 
+            // Step 1: initialise the CloudSim library 
+            CloudSim.init(1, Calendar.getInstance(), false); 
+  
+            // Step 2: create one data center 
+            Datacenter datacenter0 = createDatacenter("Datacenter_0"); 
+  
+            // Step 3: create the broker 
+            DatacenterBroker broker = new DatacenterBroker("Broker_0"); 
+            int brokerId = broker.getId(); 
+  
+            // Step 4: create one VM (space-shared => cloudlets run one after another) 
+            List<Vm> vmList = new ArrayList<Vm>(); 
+            vmList.add(new Vm(0, brokerId, 1000, 1, 512, 1000, 10000, "Xen", 
+                    new CloudletSchedulerSpaceShared())); 
+            broker.submitVmList(vmList); 
+  
+            // Step 5: create cloudlets of different lengths (MI) 
+            long[] lengths = {40000, 10000, 30000, 20000, 50000}; 
+            List<Cloudlet> cloudletList = new ArrayList<Cloudlet>(); 
+            UtilizationModel full = new UtilizationModelFull(); 
+            for (int i = 0; i < lengths.length; i++) { 
+                Cloudlet c = new Cloudlet(i, lengths[i], 1, 300, 300, full, full, full); 
+                c.setUserId(brokerId); 
+                cloudletList.add(c); 
+            } 
+  
+            // SJF: sort the cloudlets by length, shortest first 
+            Collections.sort(cloudletList, new Comparator<Cloudlet>() { 
+                public int compare(Cloudlet a, Cloudlet b) { 
+                    return Long.valueOf(a.getCloudletLength()) 
+                            .compareTo(Long.valueOf(b.getCloudletLength())); 
+                } 
+            }); 
+            broker.submitCloudletList(cloudletList); 
+  
+            // Step 6: run the simulation and print results 
+            CloudSim.startSimulation(); 
+            List<Cloudlet> finished = broker.getCloudletReceivedList(); 
+            CloudSim.stopSimulation(); 
+            printCloudletList(finished); 
+            Log.printLine("SJF_Example finished!"); 
+        } catch (Exception e) { 
+            e.printStackTrace(); 
+            Log.printLine("The simulation terminated due to an unexpected error"); 
+        } 
+    } 
+  
+    private static Datacenter createDatacenter(String name) throws Exception { 
+        List<Host> hostList = new ArrayList<Host>(); 
+        List<Pe> peList = new ArrayList<Pe>(); 
+        peList.add(new Pe(0, new PeProvisionerSimple(1000))); // 1000 MIPS 
+  
+        hostList.add(new Host(0, new RamProvisionerSimple(2048), 
+                new BwProvisionerSimple(10000), 1000000, peList, 
+                new VmSchedulerTimeShared(peList))); 
+  
+        DatacenterCharacteristics characteristics = new DatacenterCharacteristics( 
+                "x86", "Linux", "Xen", hostList, 10.0, 3.0, 0.05, 0.001, 0.0); 
+Cloud Computing Laboratory IIIT Kota 
+Department of CSE  |  B.Tech VIII Semester  |  2026 Page 24 
+  
+        return new Datacenter(name, characteristics, 
+                new VmAllocationPolicySimple(hostList), new LinkedList<Storage>(), 0); 
+    } 
+  
+    private static void printCloudletList(List<Cloudlet> list) { 
+        String indent = "    "; 
+        DecimalFormat dft = new DecimalFormat("###.##"); 
+        Log.printLine(); 
+        Log.printLine("========== OUTPUT =========="); 
+        Log.printLine("Cloudlet ID" + indent + "STATUS" + indent + "VM ID" + indent 
+                + "Length" + indent + "Start" + indent + "Finish"); 
+        for (Cloudlet c : list) { 
+            if (c.getCloudletStatus() == Cloudlet.SUCCESS) { 
+                Log.printLine(indent + c.getCloudletId() + indent + indent + "SUCCESS" 
+                        + indent + c.getVmId() + indent + c.getCloudletLength() 
+                        + indent + dft.format(c.getExecStartTime()) 
+                        + indent + dft.format(c.getFinishTime())); 
+            } 
+        } 
+    } 
+} 
+NOT VERIFIED HERE:  This program was written against the CloudSim 3.0.3 API, but it could not be 
+compiled or run in the author’s workspace because the CloudSim dependencies (e.g. Apache Commons 
+Math) could not be downloaded. The API calls follow the standard CloudSimExample1. Test it in Eclipse 
+and report any compile error to your instructor. Do not copy output values from this manual into your record; 
+use your own run. 
+ 
+NOTE:  The original laboratory manual’s Experiment 5 contains a larger SJF project (SJF_Scheduler, 
+SJFDatacenterBroker) that depends on helper classes GenerateMatrices, Constants and 
+DatacenterCreator which are not included in the manual. The self-contained program above avoids these 
+missing classes and shows the same idea: order the tasks by length before they reach the VM. The original 
+program computes the makespan from execution and communication matrices of 30 tasks on 5 data centers. 
+ 
+5.8  Expected Output 
+With the lengths used above (10000, 20000, 30000, 40000, 50000 MI) on a VM of 1000 MIPS, each cloudlet needs 
+length ÷ 1000 seconds of CPU time. With SJF and a space-shared VM the cloudlets are executed in the order 1, 3, 2, 0, 
+4 (IDs sorted by length), so the finish times should be about 10, 30, 60, 100 and 150 seconds after the start (plus a small 
+simulated start delay of about 0.1 s). The exact numbers printed by your run may differ slightly; record your own 
+values. 
+For reference, the St. Anne’s manual shows the output of the bundled CloudSimExample1 (CloudSim 3.0): one VM 
+created in Datacenter_0, one cloudlet sent to VM #0, received at about 400.1 seconds, and a final table with the status 
+SUCCESS. That output was taken from the reference manual and was not produced in this workspace. 
+5.9  Result 
+CloudSim was set up in Eclipse, a cloud scenario with a data center, broker, VM and cloudlets was simulated, and the 
+Shortest Job First scheduling algorithm was implemented and run. (Student: attach your own console output.) 
+5.10  Precautions 
+• Add both the CloudSim JAR and commons-math3 to the build path; otherwise you get 
+NoClassDefFoundError. 
+• Make sure CloudSim.init() is called before any entity is created. 
+• Use the same brokerId for the VMs and the cloudlets (setUserId). 
+• Unique IDs are required for each VM and each cloudlet. 
+• Use a scheduler of type SpaceShared to see SJF behaviour; with TimeShared all cloudlets run together.

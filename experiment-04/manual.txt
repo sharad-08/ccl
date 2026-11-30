@@ -1,0 +1,362 @@
+Experiment 4: Create a Web Application using Python on Google App 
+Engine and Launch it using GAE Launcher 
+4.1  Aim 
+To create a simple Python web application (a Post Office Finder) for Google App Engine, run it on the local 
+development server, and to launch a basic application with the Google App Engine Launcher while observing its logs 
+and common errors. 
+4.2  Learning Objectives 
+• Create the files of an App Engine Python application: a handler script and the app.yaml configuration file. 
+• Use HTML templates to produce dynamic pages and validate user input. 
+• Call an external web API from a web application. 
+• Start, stop, browse and read the log of an application using the GAE Launcher / development server. 
+• Recognise and fix typical app.yaml and Python errors. 
+Page 13 
+Department of CSE  |  B.Tech VIII Semester  |  2026 
+Cloud Computing Laboratory 
+IIIT Kota 
+4.3  Software and Hardware Requirements 
+Category 
+Details 
+Python 
+Python 3.9 or newer for the modern version (Part C). The legacy parts (A 
+and B) need Python 2.7, which is no longer supported. 
+SDK 
+Google Cloud SDK with dev_appserver.py (legacy) or the gcloud 
+tool (modern). Legacy GAE Launcher is available only in old SDK 
+releases. 
+Editor 
+Any text editor (Notepad++, VS Code, jEdit). 
+Browser 
+Any modern browser. 
+Internet access (the application calls 
+https://api.postalpincode.in/). 
+Network 
+4.4  Introduction and Theoretical Background 
+An App Engine Python application consists of source code and an `app.yaml` file. The YAML file tells App Engine 
+which runtime to use and which URL patterns are handled by which script. In the legacy environment the code uses the 
+webapp2 framework; in the modern environment any WSGI framework such as Flask can be used. 
+The GAE Launcher was a small desktop program that let a developer add an application, press Run to start a local 
+server on port 8080, press Browse to open it, Logs to see requests, and Deploy to upload it. Newer SDKs replaced it 
+with the command-line tools dev_appserver.py and gcloud app deploy, but the working principle is unchanged and 
+is the same as what students see in this experiment. 
+The Post Office Finder takes a six-digit Indian PIN code, sends it to a public REST API, reads the JSON reply and 
+shows the State, Post Office name, Block and District, or an error page. 
+4.5  Important Concepts 
+Term 
+Meaning 
+app.yaml 
+Configuration file: runtime, handlers (URL → script) and scaling. 
+Handler 
+Code that processes requests for a URL. In webapp2: a class with get() 
+and post() methods. 
+Template 
+HTML file with placeholders such as {{ name }} that are replaced by 
+values. 
+REST API / JSON 
+A web service returning data in JSON format, which Python converts to 
+lists and dictionaries with json.loads. 
+Traceback 
+A Python error report. In the browser it points to the line of the mistake. 
+WSGI 
+The standard interface between Python web applications and web servers. 
+4.6  Step-by-Step Procedure 
+Part A: Post Office Finder (legacy Python 2.7 / webapp2 version, as in the laboratory manual) 
+1. 
+Install Python 2.7 and the Google Cloud SDK, and sign in with your Google account (gcloud init). 
+2. 
+3. 
+Create a folder, for example D:\sem7\cloud\WebApp. 
+Inside it create five files: app.yaml, main.py, index.html, results.html and error.html, using the code 
+given in the next section. 
+4. 
+5. 
+6. 
+Open the Cloud SDK shell and start the development server for that folder (command below). 
+Open http://localhost:8080 in the browser. Enter a six-digit PIN code, for example the PIN code of your 
+own area, and click Submit. 
+The result page shows the State, Name, Block and District of the post office. Click Back to the Home page to 
+search again. Enter an invalid value such as abc to see the validation message. 
+Figure 4.1: Post Office Finder home page with a PIN code entered 
+Page 14 
+Department of CSE  |  B.Tech VIII Semester  |  2026 
+Cloud Computing Laboratory 
+IIIT Kota 
+Figure 4.2: Result page showing State, Name, Block and District 
+Part B: Hello World using the GAE Launcher (legacy) 
+1. 
+Create a folder apps on the Desktop and a sub-folder ae-01-trivial inside it. 
+2. 
+3. 
+4. 
+5. 
+In a plain text editor create app.yaml and index.py in that folder, with the contents given below. Type the lines 
+instead of copying them from a document, because hidden characters or wrong indentation break YAML files. 
+Start the Google App Engine Launcher. Choose File → Add Existing Application, select the ae-01-trivial 
+folder and confirm. 
+Select the application in the list and click Run. After a few moments a green icon appears next to the 
+application. 
+Click Browse (or open http://localhost:8080/). The text Hello there followed by the name in index.py is 
+displayed. Change the name in index.py, save, and refresh the browser; the change appears without restarting. 
+6. 
+7. 
+8. 
+9. 
+Select the application and click Logs to open the log window. Each browser refresh adds a GET / HTTP/1.1 
+200 line. 
+To see how errors look, add one extra space before the last line of app.yaml and click Run again. The icon turns 
+yellow and the log shows a YAML error with the line number. Fix the indentation and run again. 
+Next, break index.py (for example remove a closing quote). Refresh the browser: a Python traceback is shown. 
+Fix the file and refresh; no server restart is needed for a script error, but a mistake in app.yaml requires a 
+restart. 
+Click Stop to shut down the server. 
+Figure 4.3: GAE Launcher with the application added and running (green icon) 
+Page 15 
+Department of CSE  |  B.Tech VIII Semester  |  2026 
+Cloud Computing Laboratory 
+IIIT Kota 
+Figure 4.4: Launcher Logs window with GET request entries 
+Part C: Modern Python 3 version (recommended for today’s App Engine) 
+1. 
+2. 
+3. 
+4. 
+5. 
+Install Python 3 and create a folder postoffice3 with a sub-folder templates. 
+Create main.py, app.yaml and requirements.txt in the folder and the three HTML files in templates (code 
+below). 
+Create a virtual environment and install the requirements, then run the application. 
+Open http://localhost:8080. Test a valid and an invalid PIN code. 
+To deploy, run gcloud app deploy in the folder (requires a billing-enabled Google Cloud project), then gcloud 
+app browse. 
+Commands (Windows: use `venv\Scripts\activate`) 
+python3 -m venv venv 
+source venv/bin/activate 
+pip install -r requirements.txt 
+python main.py 
+4.7  Commands, Configurations, and Source Code 
+Start the legacy development server (Windows Cloud SDK shell) 
+dev_appserver.py "D:\sem7\cloud\WebApp" 
+Part A files (legacy Python 2.7). 
+app.yaml 
+runtime: python27 
+api_version: 1 
+threadsafe: true 
+handlers: - url: / 
+script: main.app 
+main.py 
+import json 
+import os 
+import urllib 
+import webapp2 
+from google.appengine.ext.webapp import template 
+API_URL = "https://api.postalpincode.in/pincode/" 
+def render(page, values=None): 
+path = os.path.join(os.path.dirname(__file__), page) 
+return template.render(path, values or {}) 
+Page 16 
+Department of CSE  |  B.Tech VIII Semester  |  2026 
+Cloud Computing Laboratory IIIT Kota 
+Department of CSE  |  B.Tech VIII Semester  |  2026 Page 17 
+  
+class MainPage(webapp2.RequestHandler): 
+    def get(self): 
+        self.response.out.write(render('index.html')) 
+  
+    def post(self): 
+        pincode = self.request.get('zipCode').strip() 
+        if not pincode.isnumeric() or len(pincode) != 6: 
+            error = "Incorrect PIN code (a 6-digit number is required)" 
+            self.response.out.write(render('index.html', {"error": error})) 
+            return 
+  
+        data = json.loads(urllib.urlopen(API_URL + pincode).read()) 
+        if data[0]['Status'] == 'Success': 
+            office = data[0]['PostOffice'][0] 
+            values = { 
+                "post_office": office['State'], 
+                "name": office['Name'], 
+                "block": office['Block'], 
+                "district": office['District'], 
+            } 
+            self.response.out.write(render('results.html', values)) 
+        else: 
+            self.response.out.write(render('error.html')) 
+  
+  
+app = webapp2.WSGIApplication([('/', MainPage)], debug=True) 
+The HTML templates index.html, results.html and error.html are given with Part C below. In the legacy version 
+place them in the same folder as `main.py` (not in a templates sub-folder) because main.py loads them from its own 
+directory. 
+Part B files (legacy GAE Launcher). 
+app.yaml 
+runtime: python27 
+api_version: 1 
+threadsafe: false 
+  
+handlers: - url: /.* 
+  script: index.py 
+index.py (Python 2 CGI style) 
+print 'Content-Type: text/plain' 
+print '' 
+print 'Hello there, Student' 
+Part C files (Python 3 with Flask). 
+main.py 
+import json 
+import urllib.request 
+  
+from flask import Flask, render_template, request 
+  
+app = Flask(__name__) 
+  
+API_URL = "https://api.postalpincode.in/pincode/" 
+  
+  
+@app.route("/", methods=["GET", "POST"]) 
+def index(): 
+    if request.method == "GET": 
+        return render_template("index.html") 
+  
+    pincode = request.form.get("zipCode", "").strip() 
+    if not (pincode.isdigit() and len(pincode) == 6): 
+        return render_template( 
+            "index.html", error="Incorrect PIN code (a 6-digit number is required)") 
+Cloud Computing Laboratory IIIT Kota 
+Department of CSE  |  B.Tech VIII Semester  |  2026 Page 18 
+  
+    try: 
+        with urllib.request.urlopen(API_URL + pincode, timeout=10) as response: 
+            data = json.loads(response.read().decode("utf-8")) 
+    except Exception: 
+        return render_template("error.html") 
+  
+    if data and data[0].get("Status") == "Success": 
+        office = data[0]["PostOffice"][0] 
+        return render_template( 
+            "results.html", 
+            post_office=office["State"], 
+            name=office["Name"], 
+            block=office["Block"], 
+            district=office["District"], 
+        ) 
+    return render_template("error.html") 
+  
+  
+if __name__ == "__main__": 
+    app.run(host="127.0.0.1", port=8080, debug=True) 
+app.yaml 
+runtime: python312 
+requirements.txt 
+Flask 
+gunicorn 
+templates/index.html 
+<!DOCTYPE html> 
+<html lang="en"> 
+  <head> 
+    <meta charset="UTF-8" /> 
+    <title>Post Office Finder</title> 
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet" /> 
+    <style> 
+      .weatherText { font-family: 'Lato', sans-serif; font-size: 24px; text-align: center; } 
+      #weatherForm { padding: 20px; } 
+      .btn { color: white; background-color: #083375; padding: 5px 20px; 
+             border-radius: 5px; margin-top: 20px; } 
+      .btn:hover { cursor: pointer; } 
+      body { display: flex; justify-content: center; align-items: center; } 
+      .card { border: 2px solid black; width: 50%; } 
+    </style> 
+  </head> 
+  <body> 
+    <div class="card"> 
+      <h2 class="weatherText">Post Office Finder Using WebApp</h2> 
+      <form class="weatherText" id="weatherForm" action="/" method="post"> 
+        Location Zip Code: 
+        <input class="weatherText" id="weatherInput" type="text" name="zipCode" /><br /> 
+        <input class="weatherText btn" type="submit" value="Submit" /> 
+        <button type="button" class="weatherText btn" 
+                onclick="document.getElementById('weatherInput').value = ''">Clear</button> 
+      </form> 
+    </div> 
+    {% if error %} 
+    <script>alert("{{ error }}");</script> 
+    {% endif %} 
+  </body> 
+</html> 
+templates/results.html 
+<!DOCTYPE html> 
+<html lang="en"> 
+  <head> 
+    <meta charset="UTF-8" /> 
+    <title>Post Office Information</title> 
+Cloud Computing Laboratory IIIT Kota 
+Department of CSE  |  B.Tech VIII Semester  |  2026 Page 19 
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet" /> 
+    <style> 
+      body { display: flex; justify-content: center; align-items: center; } 
+      #weatherResults { background-color: #83e9c2; font-family: 'Lato', sans-serif; 
+        font-size: 24px; padding: 30px; display: inline-block; text-align: center; 
+        margin: 20px; margin-top: 10%; border: 2px solid black; border-radius: 5px; } 
+    </style> 
+  </head> 
+  <body> 
+    <div id="weatherResults"> 
+      <table> 
+        <tr><th><h3>State of Post Office :</h3></th><th><h3>{{ post_office }}</h3></th></tr> 
+        <tr><th><h3>Name of Post Office :</h3></th><th><h3>{{ name }}</h3></th></tr> 
+        <tr><th><h3>Block of Post Office :</h3></th><th><h3>{{ block }}</h3></th></tr> 
+        <tr><th><h3>District of Post Office :</h3></th><th><h3>{{ district }}</h3></th></tr> 
+      </table> 
+      <a href="/"><h4>Back to the Home page</h4></a> 
+    </div> 
+  </body> 
+</html> 
+templates/error.html 
+<!DOCTYPE html> 
+<html lang="en"> 
+  <head> 
+    <meta charset="UTF-8" /> 
+    <title>Error page</title> 
+  </head> 
+  <body> 
+    <div style="text-align: center"> 
+      <h2>No such PIN code exists</h2> 
+      <a href="/"><h3>Back to the Home page</h3></a> 
+    </div> 
+  </body> 
+</html> 
+CORRECTION:  Corrections to the original code: (1) the app.yaml of the legacy version is written in full 
+with api_version: 1; (2) in index.html the line type="submit value="Submit" was missing a 
+closing quote; (3) both buttons had the same id, which must be unique, so a class is used; (4) the original 
+JavaScript showed the “invalid pin” alert every time the page loaded because the hidden error element always 
+existed; the alert is now shown only when an error message exists; (5) the Clear button now has 
+type="button" so that it does not submit the form. 
+ 
+VERIFIED:  In the author’s Linux workspace the Part C Flask application was loaded with Flask’s test client: 
+the home page returned status 200 with the form, and invalid PIN codes (abc, 12345) returned the page with 
+the validation alert. The live lookup of a real PIN code, the legacy Python 2.7 / webapp2 code and the GAE 
+Launcher were not run here (no internet API access, no Python 2.7 SDK, no desktop launcher). 
+ 
+NOTE:  The PIN-code web service is a third-party API. If it is unavailable or changes its format, the 
+application shows the error page. The legacy Python 2.7 runtime and GAE Launcher are obsolete; Parts A and 
+B are kept because they appear in the laboratory syllabus and explain the concepts, but the Python 3 version is 
+the one that can still be deployed. 
+ 
+4.8  Expected Output 
+• Development server log: lines such as Starting module "default" running at: 
+http://localhost:8080 followed by GET / HTTP/1.1 200 after every page load. 
+• Home page: a card titled Post Office Finder Using WebApp with the PIN code box and Submit / Clear buttons. 
+• For a valid PIN code: a green card with the State, Name, Block and District returned by the API. Use a PIN 
+code of your own area and record what your run shows. 
+• For an invalid code: a message asking for a valid 6-digit PIN, or the page No such PIN code exists. 
+Cloud Computing Laboratory 
+IIIT Kota 
+4.9  Result 
+A Python web application was created for Google App Engine, run on the local server and tested, and a basic 
+application was started, browsed, logged and stopped using the GAE Launcher. (Student: record your own 
+observations.) 
+4.10  Precautions 
+• YAML is indentation-sensitive: use spaces (not tabs) and the exact indentation shown. 
+• Do not copy and paste code from word processors; smart quotes (“ ”) break Python and YAML. 
+• Use only ASCII straight quotes when typing code. 
+• Python 2 and Python 3 syntax differ (print statement vs function, urllib.urlopen vs 
+urllib.request.urlopen); do not mix them. 
+• After editing app.yaml, stop and restart the server.
